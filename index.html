@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biología 12° — ADN, ARN y Expresión Génica</title>
+<style>
+  :root {
+    --verde: #2d6a4f; --verde-claro: #d8f3dc; --verde-borde: #52b788;
+    --azul: #1d3557; --lavanda: #7c6fcd; --lavanda-claro: #ede9ff;
+    --ambar: #b5770b; --ambar-claro: #fff8e1;
+    --rojo: #c1121f; --rojo-claro: #fff0f0;
+    --navy: #0a1628; --texto: #1a1a2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--texto); background: #f5f7fa; line-height: 1.6; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--azul); color: white;
+    padding: 0.45rem 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  nav span { font-weight: 700; font-size: 0.82rem; margin-right: 0.4rem; }
+  nav a {
+    color: #cce8ff; font-size: 0.74rem; text-decoration: none;
+    background: rgba(255,255,255,0.1); padding: 0.18rem 0.5rem;
+    border-radius: 20px; transition: background 0.2s; white-space: nowrap;
+  }
+  nav a:hover { background: rgba(255,255,255,0.25); }
+
+  .portada {
+    background: linear-gradient(135deg, var(--azul) 0%, var(--verde) 100%);
+    color: white; text-align: center; padding: 2.5rem 1.5rem 2rem;
+  }
+  .portada h1 { font-size: clamp(1.4rem, 4vw, 2.2rem); letter-spacing: -0.5px; }
+  .portada .sub { font-size: 0.92rem; opacity: 0.85; margin-top: 0.4rem; }
+  .portada .badges { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem; }
+  .badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.78rem; }
+
+  .lee-box {
+    background: var(--ambar-claro); border-left: 5px solid var(--ambar);
+    margin: 1.2rem auto; max-width: 860px; padding: 1rem 1.4rem;
+    border-radius: 0 8px 8px 0;
+  }
+  .lee-box h2 { color: var(--ambar); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+  .lee-box p { font-size: 0.88rem; margin-bottom: 0.3rem; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1rem 3rem; }
+
+  .sec-header {
+    background: var(--azul); color: white;
+    padding: 0.6rem 1.1rem; border-radius: 8px 8px 0 0;
+    display: flex; align-items: center; gap: 0.7rem; margin-top: 1.8rem;
+  }
+  .sec-num {
+    background: white; color: var(--azul);
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+  }
+  .sec-header h2 { font-size: 0.98rem; }
+  .sec-header .stars { margin-left: auto; font-size: 0.85rem; }
+
+  .card {
+    background: white; border: 1px solid #e0e6ef;
+    border-top: none; border-radius: 0 0 8px 8px;
+    padding: 1.1rem; margin-bottom: 0.4rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .regla-block {
+    background: var(--lavanda-claro); border-left: 4px solid var(--lavanda);
+    border-radius: 0 6px 6px 0; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; font-size: 0.86rem;
+  }
+  .regla-block .rlabel { font-size: 0.68rem; text-transform: uppercase; color: var(--lavanda); font-weight: 700; margin-bottom: 0.2rem; }
+
+  .omitido-block {
+    background: #f1f5f9; border-left: 3px solid #94a3b8;
+    border-radius: 0 6px 6px 0; padding: 0.5rem 0.8rem; margin: 0.5rem 0;
+    font-size: 0.78rem; color: #64748b;
+  }
+
+  .error-block {
+    background: var(--rojo-claro); border-left: 4px solid var(--rojo);
+    border-radius: 0 6px 6px 0; padding: 0.7rem 0.9rem; margin-bottom: 0.7rem; font-size: 0.86rem;
+  }
+  .error-wrong { color: var(--rojo); font-weight: 600; margin-bottom: 0.25rem; }
+  .error-right { color: var(--verde); font-weight: 600; }
+
+  .tag { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 12px; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag-esencial { background: #dc2626; color: white; }
+  .tag-probable { background: #f59e0b; color: #1a1a2e; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 0.6rem 0; }
+  th { background: var(--azul); color: white; padding: 0.45rem 0.7rem; text-align: left; }
+  td { padding: 0.42rem 0.7rem; border-bottom: 1px solid #e5e7eb; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:hover td { background: #eef2ff; }
+
+  .cheatsheet { background: var(--navy); color: #e2e8f0; border-radius: 12px; padding: 1.3rem; margin-top: 2rem; }
+  .cheatsheet h2 { color: #7dd3fc; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #334155; padding-bottom: 0.45rem; margin-bottom: 0.9rem; }
+  .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.9rem; }
+  .cs-card { background: #1e293b; border-radius: 8px; padding: 0.8rem; border: 1px solid #334155; }
+  .cs-card h4 { color: #34d399; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.45rem; }
+  .cs-card ul { padding-left: 0.9rem; }
+  .cs-card li { font-size: 0.75rem; margin-bottom: 0.22rem; line-height: 1.4; }
+  .cs-card .key { color: #fbbf24; }
+  .cs-card .ok { color: #34d399; }
+  .cs-card .warn { color: #f87171; }
+
+  @media (max-width: 600px) {
+    .portada { padding: 1.8rem 1rem; }
+    .card { padding: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span>🧬 BIO 12°</span>
+  <a href="#portada">Inicio</a>
+  <a href="#lee">Lee Primero</a>
+  <a href="#historia">Historia</a>
+  <a href="#estructura">Estructura</a>
+  <a href="#replicacion">Replicación</a>
+  <a href="#transcripcion">Transcripción</a>
+  <a href="#traduccion">Traducción</a>
+  <a href="#expresion">Expresión</a>
+  <a href="#biotech">Biotecnología</a>
+  <a href="#charlas">📌 Charlas</a>
+  <a href="#errores">Errores</a>
+  <a href="#cheatsheet">CheatSheet</a>
+</nav>
+
+<div class="portada" id="portada">
+  <h1>🧬 Biología Molecular — Guía de Examen</h1>
+  <p class="sub">ADN · ARN · Expresión Génica · Biotecnología — Versión Pareto</p>
+  <div class="badges">
+    <span class="badge">📚 12° Grado — Panamá</span>
+    <span class="badge">⏰ 2 días</span>
+    <span class="badge">🟡 Solo lo que entra al examen</span>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="lee-box" id="lee">
+  <h2>📌 Lee esto primero</h2>
+  <p><strong>Temas del examen:</strong> historia del ADN (8 científicos + 3 experimentos), estructura ADN/ARN, replicación (enzimas y telómeros), transcripción y traducción (pro vs euc), expresión génica y dogma central, biotecnología por colores, y 6 técnicas moleculares de charlas.</p>
+  <p><strong>Más probable:</strong> los 3 experimentos históricos, orden de enzimas en replicación, diferencias pro vs euc en transcripción, codones AUG y stop, y la tabla de biotecnología por colores.</p>
+  <p><strong>Error clásico:</strong> creer que transcripción y traducción son simultáneas en eucariotas. <strong>NO.</strong> Solo en procariotas (sin núcleo). En eucariotas: primero núcleo, luego citoplasma.</p>
+</div>
+
+<!-- 1. HISTORIA -->
+<div class="sec-header" id="historia">
+  <div class="sec-num">1</div>
+  <h2>Historia del Descubrimiento del ADN</h2>
+  <span class="stars">⭐⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-esencial">ESENCIAL</span>
+
+  <p style="font-size:0.82rem; color:#555; margin-bottom:0.6rem;">Parte 1 — Identificación de la molécula</p>
+  <table>
+    <tr><th>Científico</th><th>Año</th><th>Aporte clave</th><th>¿Error?</th></tr>
+    <tr><td><strong>Miescher</strong></td><td>1868</td><td>Aisló el ADN del núcleo → lo llamó <em>Nucleína</em></td><td>—</td></tr>
+    <tr><td><strong>Levene</strong></td><td>1900s–30s</td><td>Identificó las 4 bases + azúcar desoxirribosa</td><td>Creyó que las bases estaban en cantidades iguales (tetranucleótido). ❌</td></tr>
+    <tr><td><strong>Chargaff</strong></td><td>1940s–50s</td><td>T=A y G=C → <em>Reglas de Chargaff</em></td><td>—</td></tr>
+    <tr><td><strong>Franklin</strong></td><td>1950s</td><td>Foto 51 → estructura helicoidal (cristalografía)</td><td>Su trabajo fue usado sin permiso</td></tr>
+    <tr><td><strong>Watson & Crick</strong></td><td>1953</td><td>Modelo de doble hélice. <strong>Nobel 1962</strong></td><td>—</td></tr>
+  </table>
+
+  <div class="regla-block" style="margin-top:0.8rem;">
+    <div class="rlabel">⚡ ¿Por qué se creía que las proteínas guardaban la herencia?</div>
+    <p>Había más proteínas que ADN en la célula (cantidad), tenían 20 aminoácidos vs 4 bases del ADN (complejidad) y eran muy diversas (diversidad). Los experimentos demostraron que estaban equivocados.</p>
+  </div>
+
+  <p style="font-size:0.82rem; color:#555; margin: 0.8rem 0 0.5rem;">Parte 2 — Los 3 experimentos que probaron que el ADN es el material genético</p>
+  <table>
+    <tr><th>Experimento</th><th>Año</th><th>Método</th><th>Conclusión</th></tr>
+    <tr>
+      <td><strong>Griffith</strong></td><td>1928</td>
+      <td>Mezcló cepa S muerta (letal) + cepa R viva (inofensiva) → ratón murió</td>
+      <td>Algo en la cepa S transformó a la R. <strong>No supo qué.</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Avery, MacLeod y McCarty</strong></td><td>1944</td>
+      <td>Destruyeron proteínas, ARN y ADN por separado. Solo sin ADN → no hubo transformación</td>
+      <td><strong>El ADN es el agente transformante.</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Hershey & Chase</strong></td><td>1952</td>
+      <td><sup>35</sup>S marcó proteínas del fago, <sup>32</sup>P marcó el ADN. Solo <sup>32</sup>P entró a la bacteria</td>
+      <td><strong>El ADN entra y dirige. Las proteínas quedan afuera.</strong> Confirmación definitiva.</td>
+    </tr>
+  </table>
+
+  <div class="omitido-block">📝 <strong>Nota:</strong> Se omitieron las descripciones narrativas detalladas de cada experimento y las analogías extendidas. La tabla resume todo lo preguntable en el examen. El dato que importa de Griffith: <em>cepas S (lisa/letal) y R (rugosa/inofensiva)</em>.
+  </div>
+</div>
+
+<!-- 2. ESTRUCTURA -->
+<div class="sec-header" id="estructura">
+  <div class="sec-num">2</div>
+  <h2>Estructura del ADN y ARN</h2>
+  <span class="stars">⭐⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-esencial">ESENCIAL</span>
+
+  <p style="font-size:0.82rem; margin-bottom:0.5rem;"><strong>Nucleótido = monómero del ADN y ARN.</strong> 3 partes: <strong>azúcar pentosa + base nitrogenada + grupo fosfato.</strong> Pentosa + Base = Nucleósido. + Fosfato = Nucleótido.</p>
+
+  <table>
+    <tr><th>Característica</th><th>ADN</th><th>ARN</th></tr>
+    <tr><td>Cadenas</td><td>Doble</td><td>Simple</td></tr>
+    <tr><td>Azúcar</td><td>Desoxirribosa</td><td>Ribosa</td></tr>
+    <tr><td>Bases</td><td>A, <strong>T</strong>, G, C</td><td>A, <strong>U</strong>, G, C — la T se reemplaza por Uracilo</td></tr>
+    <tr><td>Función</td><td>Almacenar información</td><td>Transmitir y ejecutar</td></tr>
+    <tr><td>Estabilidad</td><td>Muy estable</td><td>Temporal (se degrada)</td></tr>
+  </table>
+
+  <div class="regla-block" style="margin-top:0.7rem;">
+    <div class="rlabel">⚡ Chargaff + Puentes H</div>
+    <p>A=T (2 puentes de H) &nbsp;|&nbsp; C≡G (3 puentes de H). Por eso la región <strong>AT del oriC</strong> se abre primero en la replicación: menos puentes = más fácil de romper. En ARN: A se empareja con <strong>U</strong>, no T.</p>
+  </div>
+
+  <p style="font-size:0.82rem; margin: 0.6rem 0 0.4rem;"><strong>Tipos de ARN</strong> <span class="tag tag-probable" style="margin-left:0.3rem;">PROBABLE</span></p>
+  <table>
+    <tr><th>Tipo</th><th>Función</th><th>% en célula</th></tr>
+    <tr><td><strong>ARNm</strong> (mensajero)</td><td>Lleva el mensaje del ADN al ribosoma</td><td>~4%</td></tr>
+    <tr><td><strong>ARNr</strong> (ribosomal)</td><td>Forma los ribosomas</td><td>~80%</td></tr>
+    <tr><td><strong>ARNt</strong> (transferencia)</td><td>Transporta aminoácidos al ribosoma</td><td>~15%</td></tr>
+    <tr><td>snARN / snoARN</td><td>Splicing y síntesis de ARNr (solo eucariotas)</td><td>&lt;1%</td></tr>
+  </table>
+
+  <div class="omitido-block">📝 <strong>Nota:</strong> Se omitió el diagrama SVG del nucleótido (visual pero no aporta en pregunta escrita) y la distinción entre purinas/pirimidinas más allá de sus emparejamientos. Si tu profe pregunta: Purinas = A, G (anillo doble). Pirimidinas = C, T, U (anillo simple).
+  </div>
+</div>
+
+<!-- 3. REPLICACIÓN -->
+<div class="sec-header" id="replicacion">
+  <div class="sec-num">3</div>
+  <h2>Replicación del ADN</h2>
+  <span class="stars">⭐⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-esencial">ESENCIAL</span>
+
+  <p style="font-size:0.82rem; margin-bottom:0.5rem;"><strong>Modelo semiconservativo</strong> (Meselson & Stahl, 1958): cada molécula hija = 1 hebra vieja + 1 nueva. Usaron <sup>15</sup>N (pesado) → <sup>14</sup>N (liviano).</p>
+  <table>
+    <tr><th>Generación</th><th>Bandas en centrifugación</th><th>¿Por qué?</th></tr>
+    <tr><td>Gen 0</td><td>1 banda pesada</td><td>Todo el ADN es ¹⁵N/¹⁵N</td></tr>
+    <tr><td><strong>Gen 1</strong></td><td><strong>1 sola banda intermedia</strong></td><td>Cada molécula = ¹⁵N + ¹⁴N → descarta modelo conservativo</td></tr>
+    <tr><td>Gen 2</td><td>2 bandas: intermedia + liviana</td><td>Mitad mixtas, mitad nuevas (¹⁴N/¹⁴N)</td></tr>
+  </table>
+
+  <p style="font-size:0.82rem; margin: 0.8rem 0 0.4rem;"><strong>Enzimas en orden — el 20% más preguntado de replicación:</strong></p>
+  <table>
+    <tr><th>#</th><th>Enzima</th><th>Función</th></tr>
+    <tr><td>1</td><td><strong>Topoisomerasa</strong></td><td>Relaja la superhélice antes de abrir</td></tr>
+    <tr><td>2</td><td><strong>Helicasa</strong></td><td>Rompe puentes H en la región AT del oriC → separa hebras</td></tr>
+    <tr><td>3</td><td><strong>SSBP</strong></td><td>Mantiene las hebras separadas</td></tr>
+    <tr><td>4</td><td><strong>Primasa</strong></td><td>Fabrica el cebador de ARN (única que puede empezar de cero)</td></tr>
+    <tr><td>5</td><td><strong>ADN Pol III</strong></td><td>Sintetiza la nueva hebra en dirección 5'→3' (principal)</td></tr>
+    <tr><td>6</td><td><strong>ADN Pol I</strong></td><td>Elimina cebadores de ARN y rellena huecos</td></tr>
+    <tr><td>7</td><td><strong>ADN Ligasa</strong></td><td>Sella los fragmentos de Okazaki</td></tr>
+  </table>
+
+  <div class="regla-block" style="margin-top:0.7rem;">
+    <div class="rlabel">⚡ Hebra líder vs retrasada</div>
+    <p><strong>Ambas</strong> se sintetizan en dirección <strong>5'→3' sin excepción.</strong> La hebra retrasada es discontinua (fragmentos de Okazaki) porque avanza en dirección opuesta a la horquilla — pero la síntesis siempre es 5'→3'. Procariotas: 1 oriC. Eucariotas: múltiples oriC (más rápido).</p>
+  </div>
+
+  <p style="font-size:0.82rem; margin: 0.8rem 0 0.4rem;"><strong>Telómeros y envejecimiento</strong> <span class="tag tag-probable" style="margin-left:0.3rem;">PROBABLE</span></p>
+  <table>
+    <tr><th>Concepto</th><th>Lo esencial</th></tr>
+    <tr><td><strong>Telómero</strong></td><td>Secuencias TTAGGG no codificantes en los extremos de los cromosomas. Protegen el ADN funcional.</td></tr>
+    <tr><td><strong>¿Por qué se acortan?</strong></td><td>La ADN pol no puede copiar el extremo final del cromosoma. Cada división = telómero más corto.</td></tr>
+    <tr><td><strong>Consecuencia</strong></td><td>Telómero críticamente corto → senescencia celular (célula deja de dividirse) o apoptosis → envejecimiento tisular.</td></tr>
+    <tr><td><strong>Telomerasa</strong></td><td>Enzima que alarga los telómeros. Activa en: células madre y células cancerosas (inmortalidad). Inactiva en células somáticas adultas.</td></tr>
+  </table>
+</div>
+
+<!-- 4. TRANSCRIPCIÓN -->
+<div class="sec-header" id="transcripcion">
+  <div class="sec-num">4</div>
+  <h2>Transcripción — ADN → ARN</h2>
+  <span class="stars">⭐⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-esencial">ESENCIAL</span>
+
+  <p style="font-size:0.82rem; margin-bottom:0.6rem;">La ARN polimerasa lee la <strong>cadena molde</strong> en dirección <strong>3'→5'</strong> y produce ARN en dirección <strong>5'→3'</strong>. Donde el ADN tiene T, el ARN produce U.</p>
+
+  <table>
+    <tr><th>Aspecto</th><th>Procariotas</th><th>Eucariotas</th></tr>
+    <tr><td>Lugar</td><td>Citoplasma (sin núcleo)</td><td>Núcleo</td></tr>
+    <tr><td>¿Simultánea con traducción?</td><td><strong style="color:#2d6a4f;">SÍ</strong></td><td><strong style="color:#c1121f;">NO</strong></td></tr>
+    <tr><td>Procesamiento del ARNm</td><td>Ninguno</td><td>3 modificaciones obligatorias</td></tr>
+    <tr><td>Intrones</td><td>Generalmente no tiene</td><td>Sí, se eliminan en el splicing</td></tr>
+    <tr><td>ARN polimerasa</td><td>Una sola</td><td>ARN Pol I, II y III</td></tr>
+    <tr><td>Promotor</td><td>Secuencia −10 y −35</td><td>Caja TATA (promotor)</td></tr>
+  </table>
+
+  <p style="font-size:0.82rem; margin: 0.7rem 0 0.4rem;"><strong>Procesamiento post-transcripción en eucariotas</strong> (obligatorio antes de salir del núcleo):</p>
+  <table>
+    <tr><th>Modificación</th><th>¿Qué se agrega?</th><th>Función</th></tr>
+    <tr><td>5' Capping</td><td>7-metilguanosina al extremo 5'</td><td>Protege el ARNm y permite que el ribosoma lo reconozca</td></tr>
+    <tr><td>Splicing</td><td>—</td><td>Elimina <strong>intrones</strong> (INtrusos) y une <strong>exones</strong> (EXpresan). Lo hace el spliceosoma.</td></tr>
+    <tr><td>Cola Poli-A</td><td>100–200 adeninas al extremo 3'</td><td>Estabiliza el ARNm y facilita su exportación al citoplasma</td></tr>
+  </table>
+
+  <div class="regla-block" style="margin-top:0.7rem;">
+    <div class="rlabel">⚡ No confundir</div>
+    <p><strong>Caja TATA</strong> = parte del promotor en la TRANSCRIPCIÓN eucariota. &nbsp;|&nbsp; <strong>Región AT del oriC</strong> = donde se abre el ADN en la REPLICACIÓN. Procesos distintos, términos distintos.</p>
+  </div>
+</div>
+
+<!-- 5. TRADUCCIÓN -->
+<div class="sec-header" id="traduccion">
+  <div class="sec-num">5</div>
+  <h2>Traducción — ARN → Proteína</h2>
+  <span class="stars">⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-esencial">ESENCIAL</span>
+
+  <table>
+    <tr><th>Concepto</th><th>Lo esencial</th></tr>
+    <tr><td><strong>Codón</strong></td><td>3 bases del ARNm = 1 aminoácido. 64 codones posibles.</td></tr>
+    <tr><td><strong>AUG</strong></td><td>Codón de INICIO. Siempre el primero. Codifica Metionina. Anticodón del ARNt: <strong>UAC</strong>.</td></tr>
+    <tr><td><strong>UAA, UAG, UGA</strong></td><td>Codones STOP — no codifican aminoácido; terminan la cadena.</td></tr>
+    <tr><td><strong>Anticodón</strong></td><td>3 bases del ARNt complementarias al codón. Antiparalelas al ARNm.</td></tr>
+    <tr><td>Sitio <strong>A</strong></td><td>Llega el ARNt nuevo con su aminoácido</td></tr>
+    <tr><td>Sitio <strong>P</strong></td><td>Se forma el enlace peptídico</td></tr>
+    <tr><td>Sitio <strong>E</strong></td><td>Sale el ARNt vacío</td></tr>
+  </table>
+
+  <div class="regla-block" style="margin-top:0.7rem;">
+    <div class="rlabel">⚡ Etapas en una línea</div>
+    <p><strong>Iniciación:</strong> ribosoma + AUG + ARNt-Met. &nbsp;|&nbsp; <strong>Elongación:</strong> codón entra a A → enlace peptídico en P → ARNt vacío sale por E. &nbsp;|&nbsp; <strong>Terminación:</strong> codón stop en A → sin ARNt → proteína liberada.</p>
+  </div>
+
+  <div class="omitido-block">📝 <strong>Nota:</strong> Se omitió la tabla de plegamiento de proteínas (primaria/secundaria/terciaria/cuaternaria). Probabilidad de aparición en examen 12vo panameño: muy baja. Si aparece: primaria = secuencia lineal, secundaria = hélice alfa / lámina beta, terciaria = plegamiento 3D funcional, cuaternaria = unión de 2+ cadenas (ej: hemoglobina).
+  </div>
+</div>
+
+<!-- 6. EXPRESIÓN GÉNICA -->
+<div class="sec-header" id="expresion">
+  <div class="sec-num">6</div>
+  <h2>Expresión Génica y Dogma Central</h2>
+  <span class="stars">⭐⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-esencial">ESENCIAL</span>
+
+  <p style="font-size:0.82rem; margin-bottom:0.6rem;"><strong>Monómero</strong> = unidad mínima (pieza de LEGO). <strong>Polímero</strong> = cadena de monómeros (LEGO armado). El monómero de los ácidos nucleicos es el <strong>nucleótido</strong>. El ATP es también un nucleótido — transporta energía.</p>
+
+  <table>
+    <tr><th>Proceso del Dogma</th><th>Dirección</th><th>Dónde</th><th>Nota</th></tr>
+    <tr><td><strong>Replicación</strong></td><td>ADN → ADN</td><td>Núcleo / Fase S</td><td>El ADN se copia a sí mismo</td></tr>
+    <tr><td><strong>Transcripción</strong></td><td>ADN → ARN</td><td>Núcleo (euc) / Citoplasma (prok)</td><td>—</td></tr>
+    <tr><td><strong>Traducción</strong></td><td>ARNm → Proteína</td><td>Ribosoma</td><td>—</td></tr>
+    <tr><td><strong>Transcripción inversa</strong></td><td>ARN → ADN</td><td>Citoplasma</td><td>Descubierto gracias al <strong>VIH</strong></td></tr>
+    <tr><td><strong>Priones</strong></td><td>Proteína → Proteína</td><td>Toda la célula</td><td><strong>Excepción al dogma.</strong> Sin ADN ni ARN. Ej: EEB ("vacas locas")</td></tr>
+  </table>
+
+  <div class="regla-block" style="margin-top:0.7rem;">
+    <div class="rlabel">⚡ Proteínas — producto, no portadoras</div>
+    <p>Las proteínas son el <strong>PRODUCTO FINAL</strong> del ADN, no quienes guardan la herencia. Tipos: estructurales (colágeno), enzimáticas (ADN pol), transportadoras (hemoglobina), reguladoras (insulina), defensivas (anticuerpos). Enlace entre aminoácidos: <strong>enlace peptídico</strong>.</p>
+  </div>
+
+  <div class="omitido-block">📝 <strong>Nota:</strong> Se omitió la analogía extendida del arquitecto/edificio (útil para entender, no para responder). Los priones como excepción al dogma sí pueden aparecer como pregunta de selección múltiple.</div>
+</div>
+
+<!-- 7. BIOTECNOLOGÍA -->
+<div class="sec-header" id="biotech">
+  <div class="sec-num">7</div>
+  <h2>Biotecnología por Colores</h2>
+  <span class="stars">⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-probable">PROBABLE</span>
+  <p style="font-size:0.82rem; margin-bottom:0.6rem;">Para el examen: color → área → ejemplo → ventaja y desventaja en una palabra.</p>
+  <table>
+    <tr><th>Color</th><th>Área</th><th>Ejemplo</th><th>✅ Ventaja</th><th>❌ Desventaja</th></tr>
+    <tr><td><span style="color:#c1121f;font-weight:700;">🔴 Roja</span></td><td>Medicina</td><td>Insulina, vacunas ARNm</td><td>Salva vidas</td><td>Costosa; acceso desigual</td></tr>
+    <tr><td><span style="color:#f9a8d4;font-weight:700;">🩷 Rosada</span></td><td>Bioinformática</td><td>Secuenciación de genomas</td><td>Diagnóstico personalizado</td><td>Privacidad de datos genéticos</td></tr>
+    <tr><td><span style="color:#f97316;font-weight:700;">🟠 Naranja</span></td><td>Bioeconomía</td><td>Patentes de OGM</td><td>Valor económico de la ciencia</td><td>Monopolios; biopiratería</td></tr>
+    <tr><td><span style="color:#2d6a4f;font-weight:700;">🟢 Verde</span></td><td>Agricultura</td><td>Maíz Bt, arroz dorado</td><td>Mayor rendimiento</td><td>Controversia OGM</td></tr>
+    <tr><td><span style="color:#fbbf24;font-weight:700;">🟡 Amarilla</span></td><td>Alimentos</td><td>Queso, yogurt, fermentación</td><td>Accesible, cotidiana</td><td>Alergias; regulación OGM</td></tr>
+    <tr><td><span style="color:#b45309;font-weight:700;">🟤 Dorada</span></td><td>Biofortificación</td><td>Arroz dorado (betacaroteno/vitamina A)</td><td>Combate desnutrición</td><td>Rechazo cultural; OGM</td></tr>
+    <tr><td><span style="color:#1d6e8f;font-weight:700;">🔵 Azul</span></td><td>Marina</td><td>Salmón AquAdvantage</td><td>Nuevos recursos del mar</td><td>Riesgo ecológico si escapa</td></tr>
+    <tr><td><span style="color:#555;font-weight:700;">⚪ Blanca</span></td><td>Industrial</td><td>Biocombustibles, bioplásticos</td><td>Reduce uso de petróleo</td><td>Compite con tierras agrícolas</td></tr>
+    <tr><td><span style="color:#6b7280;font-weight:700;">🩶 Gris</span></td><td>Ambiental</td><td>Bacterias que degradan petróleo</td><td>Limpia contaminación</td><td>Lento; impredecible</td></tr>
+    <tr><td><span style="color:#7c5c3a;font-weight:700;">🟫 Marrón</span></td><td>Suelos áridos</td><td>Microorganismos restauradores</td><td>Recupera tierras infértiles</td><td>Difícil de escalar</td></tr>
+    <tr><td><span style="color:#111;font-weight:700;">⚫ Negra</span></td><td>Bioterrorismo (control)</td><td>Agentes biológicos como armas</td><td>Prepara defensas y vacunas</td><td>Uso malintencionado; peligrosa</td></tr>
+  </table>
+  <div class="omitido-block" style="margin-top:0.6rem;">📝 <strong>Nota:</strong> Se fusionaron las subtablas en una sola. El bloque duplicado de "herramientas de biotecnología" (PCR, CRISPR, ADN recombinante) que aparecía aquí se eliminó — ya está cubierto completamente en la sección de Charlas (sección 8).
+  </div>
+</div>
+
+<!-- 8. CHARLAS — TÉCNICAS MOLECULARES -->
+<div class="sec-header" id="charlas">
+  <div class="sec-num">8</div>
+  <h2>Técnicas Moleculares — Contenido de Charlas</h2>
+  <span class="stars">⭐⭐</span>
+</div>
+<div class="card">
+  <span class="tag tag-probable">PROBABLE</span>
+  <p style="font-size:0.82rem; margin-bottom:0.6rem;">Preguntas breves y puntuales. Para cada técnica: qué es, para qué sirve, dato clave.</p>
+  <table>
+    <tr><th>Técnica</th><th>¿Qué hace?</th><th>Uso principal</th><th>Dato clave para el examen</th></tr>
+    <tr>
+      <td><strong>Secuenciación del ADN</strong></td>
+      <td>Determina el orden exacto de bases (A, T, G, C)</td>
+      <td>Diagnóstico genético, identificación de organismos</td>
+      <td>Proyecto Genoma Humano (2003): ~3,000 millones de pares de bases</td>
+    </tr>
+    <tr>
+      <td><strong>PCR</strong></td>
+      <td>Amplifica millones de copias de un fragmento de ADN</td>
+      <td>COVID-19, forense, investigación</td>
+      <td>Cada ciclo de temperatura duplica las copias: 1→2→4→8… Es una "fotocopiadora de ADN"</td>
+    </tr>
+    <tr>
+      <td><strong>CRISPR-Cas9</strong></td>
+      <td>Edita genes con precisión. ARN guía lleva a Cas9 ("tijera") al gen exacto</td>
+      <td>Corregir mutaciones, mejora de cultivos</td>
+      <td><strong>Nobel de Química 2020.</strong> Herramienta de edición genómica más precisa hoy.</td>
+    </tr>
+    <tr>
+      <td><strong>Electroporación</strong></td>
+      <td>Pulsos eléctricos abren poros temporales en la membrana → entra ADN</td>
+      <td>Transformar bacterias, células animales y vegetales</td>
+      <td>Es física (no química). Los poros se cierran solos.</td>
+    </tr>
+    <tr>
+      <td><strong>Transformación bacteriana</strong></td>
+      <td>Introduce un plásmido con ADN foráneo en una bacteria</td>
+      <td>Producción de proteínas recombinantes (ej: insulina)</td>
+      <td>Choque térmico (calor-frío) hace a la bacteria "competente". Base de toda biotecnología recombinante.</td>
+    </tr>
+    <tr>
+      <td><strong>Clonación molecular</strong></td>
+      <td>Copia un gen insertándolo en un plásmido → se replica dentro de una bacteria</td>
+      <td>Producir grandes cantidades de un gen específico</td>
+      <td>Clona el <em>gen</em>, NO el organismo. Pasos: enzimas de restricción (cortan) → ligasa (pega) → bacteria → colonias.</td>
+    </tr>
+  </table>
+  <div class="regla-block" style="margin-top:0.7rem;">
+    <div class="rlabel">⚡ Cadena lógica de las técnicas</div>
+    <p>Secuenciación (leer) → PCR (copiar) → CRISPR (editar) → Electroporación / Transformación bacteriana (introducir) → Clonación molecular (reproducir a escala)</p>
+  </div>
+</div>
+
+<!-- ERRORES FRECUENTES -->
+<div class="sec-header" id="errores">
+  <div class="sec-num">⚠️</div>
+  <h2>Errores Frecuentes — No te confundas</h2>
+</div>
+<div class="card">
+
+  <div class="error-block">
+    <div class="error-wrong">❌ "Transcripción y traducción ocurren al mismo tiempo en eucariotas"</div>
+    <div class="error-right">✅ SOLO en procariotas (sin núcleo). En eucariotas: transcripción en el núcleo primero → procesamiento → salida → traducción en citoplasma. Son separadas.</div>
+  </div>
+
+  <div class="error-block">
+    <div class="error-wrong">❌ "Griffith descubrió que el ADN es el material genético"</div>
+    <div class="error-right">✅ Griffith solo descubrió la TRANSFORMACIÓN (1928). El ADN como factor: Avery (1944). Confirmación definitiva: Hershey-Chase (1952). Orden: Griffith → Avery → Hershey-Chase.</div>
+  </div>
+
+  <div class="error-block">
+    <div class="error-wrong">❌ "La hebra retrasada se sintetiza en dirección 3'→5'"</div>
+    <div class="error-right">✅ AMBAS hebras siempre en dirección 5'→3'. La retrasada usa fragmentos de Okazaki porque la horquilla avanza en sentido opuesto — pero la síntesis sigue siendo 5'→3'.</div>
+  </div>
+
+  <div class="error-block">
+    <div class="error-wrong">❌ Confundir "Caja TATA" con "región AT del oriC"</div>
+    <div class="error-right">✅ Caja TATA = promotor de la TRANSCRIPCIÓN eucariota. Región AT del oriC = donde se abre el ADN en la REPLICACIÓN. Son procesos distintos.</div>
+  </div>
+
+  <div class="error-block">
+    <div class="error-wrong">❌ "ADN Pol I fabrica la hebra nueva; ADN Pol III limpia los cebadores"</div>
+    <div class="error-right">✅ Al revés. ADN Pol III = fabrica (elongación). ADN Pol I = elimina cebadores y rellena huecos.</div>
+  </div>
+
+  <div class="error-block">
+    <div class="error-wrong">❌ "Los intrones codifican proteínas"</div>
+    <div class="error-right">✅ EXones = EXpresan (se conservan). INtrones = INtrusos (se eliminan en el splicing). Mnemotecnia: EXones se EXpresan, INtrones se INtercalan y desaparecen.</div>
+  </div>
+
+</div>
+
+<!-- CHEATSHEET -->
+<div class="cheatsheet" id="cheatsheet">
+  <h2>⚡ CheatSheet Final — Repasa todo en 3 minutos</h2>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <h4>🔭 Científicos — Estructura del ADN</h4>
+      <ul>
+        <li><span class="key">Miescher 1868:</span> Nucleína → primer aislamiento</li>
+        <li><span class="key">Levene:</span> 4 bases + desoxirribosa. ❌ Error: proporciones iguales</li>
+        <li><span class="key">Chargaff:</span> T=A y G=C (reglas de emparejamiento)</li>
+        <li><span class="key">Franklin:</span> Foto 51 → forma helicoidal</li>
+        <li><span class="key">Watson & Crick 1953:</span> Doble hélice. Nobel 1962</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🧪 Los 3 Experimentos Clave</h4>
+      <ul>
+        <li><span class="key">Griffith 1928:</span> Transformación. No sabe qué la causa.</li>
+        <li><span class="key">Avery 1944:</span> Sin ADN = sin transformación. ADN = material genético.</li>
+        <li><span class="key">Hershey-Chase 1952:</span> ³²P (ADN) entra. ³⁵S (proteína) queda afuera.</li>
+        <li><span class="warn">Griffith ≠ descubrió el ADN. Solo la transformación.</span></li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🔬 ADN vs ARN + Tipos</h4>
+      <ul>
+        <li>ADN: doble cadena, desoxirribosa, A-<span class="key">T</span>-G-C</li>
+        <li>ARN: cadena simple, ribosa, A-<span class="key">U</span>-G-C</li>
+        <li>C≡G = 3H | A=T = 2H → región AT se abre primero</li>
+        <li><span class="ok">ARNm</span>=mensaje | <span class="ok">ARNr</span>=ribosoma | <span class="ok">ARNt</span>=transporte</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🔄 Replicación — Enzimas en orden</h4>
+      <ul>
+        <li><span class="key">1. Topoisomerasa</span> → relaja superhélice</li>
+        <li><span class="key">2. Helicasa</span> → separa hebras</li>
+        <li><span class="key">3. SSBP</span> → mantiene separadas</li>
+        <li><span class="key">4. Primasa</span> → cebador de ARN</li>
+        <li><span class="key">5. ADN Pol III</span> → sintetiza 5'→3'</li>
+        <li><span class="key">6. ADN Pol I</span> → elimina cebadores</li>
+        <li><span class="key">7. Ligasa</span> → sella Okazaki</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🧬 Telómeros + Meselson-Stahl</h4>
+      <ul>
+        <li><span class="key">Telómero:</span> TTAGGG al final del cromosoma</li>
+        <li>Se <span class="warn">acorta</span> con cada división → envejecimiento</li>
+        <li><span class="key">Telomerasa:</span> activa en cáncer y células madre</li>
+        <li><span class="ok">Modelo semiconservativo:</span> 1 hebra vieja + 1 nueva</li>
+        <li>Gen 1: 1 banda intermedia → descarta conservativo</li>
+        <li>Gen 2: 2 bandas (intermedia + liviana)</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>📝 Transcripción Pro vs Euc</h4>
+      <ul>
+        <li><span class="key">Prok:</span> citoplasma, simultánea con traducción, sin procesamiento</li>
+        <li><span class="key">Euc:</span> núcleo, separadas, 3 modificaciones obligatorias</li>
+        <li>Procesamiento: <span class="ok">Cap 5'</span> + <span class="ok">Splicing</span> + <span class="ok">Cola Poli-A</span></li>
+        <li><span class="warn">EXones = EXpresan | INtrones = INtrusos (se van)</span></li>
+        <li>Caja TATA = promotor euc. ARN pol II = principal</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>⚙️ Traducción + Dogma</h4>
+      <ul>
+        <li>Codón = 3 bases del ARNm = 1 aminoácido</li>
+        <li><span class="ok">AUG</span> = inicio → Metionina (anticodón ARNt: UAC)</li>
+        <li><span class="warn">UAA, UAG, UGA</span> = stop → no hay ARNt</li>
+        <li>Sitios ribosoma: A→recibe | P→ensambla | E→sale</li>
+        <li>Dogma: ADN→ARN→Proteína</li>
+        <li><span class="warn">+ Transcripción inversa (VIH) + Priones (excepción al dogma)</span></li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🌈 Biotecnología (11 colores)</h4>
+      <ul>
+        <li><span style="color:#f87171;">🔴 Roja</span> = Medicina | <span style="color:#f9a8d4;">🩷 Rosada</span> = Bioinformática</li>
+        <li><span style="color:#fb923c;">🟠 Naranja</span> = Bioeconomía/patentes</li>
+        <li><span style="color:#34d399;">🟢 Verde</span> = Agricultura | <span style="color:#fde68a;">🟡 Amarilla</span> = Alimentos</li>
+        <li><span style="color:#b45309;">🟤 Dorada</span> = Biofortificación (vitamina A)</li>
+        <li><span style="color:#1d6e8f;">🔵 Azul</span> = Marina | <span style="color:#e2e8f0;">⚪ Blanca</span> = Industrial</li>
+        <li><span style="color:#6b7280;">🩶 Gris</span> = Ambiental | <span style="color:#7c5c3a;">🟫 Marrón</span> = Suelos</li>
+        <li><span style="color:#aaa;">⚫ Negra</span> = Bioterrorismo (control/defensa)</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🔬 Técnicas Moleculares</h4>
+      <ul>
+        <li><span class="key">Secuenciación:</span> Leer orden A,T,G,C del ADN</li>
+        <li><span class="key">PCR:</span> Fotocopiadora de ADN; duplica por ciclos de temperatura</li>
+        <li><span class="key">CRISPR-Cas9:</span> Tijeras moleculares. <span class="ok">Nobel 2020</span></li>
+        <li><span class="key">Electroporación:</span> Pulsos eléctricos → poros → entra ADN</li>
+        <li><span class="key">Transform. bacteriana:</span> Choque térmico → plásmido entra</li>
+        <li><span class="key">Clonación molecular:</span> Clona el gen (no el organismo). Restricción + ligasa</li>
+      </ul>
+    </div>
+
+    <div class="cs-card">
+      <h4>🚫 Errores a evitar</h4>
+      <ul>
+        <li><span class="warn">Trans+trad simultáneas → SOLO procariotas</span></li>
+        <li><span class="warn">Griffith ≠ descubrió el ADN. Solo transformación.</span></li>
+        <li><span class="warn">Hebra retrasada → SIEMPRE 5'→3' (Okazaki no es excepción)</span></li>
+        <li><span class="warn">Caja TATA ≠ oriC. Trans ≠ Replic.</span></li>
+        <li><span class="warn">ADN Pol III fabrica | ADN Pol I limpia</span></li>
+        <li><span class="warn">EXones = EXpresan | INtrones = INtrusos</span></li>
+      </ul>
+    </div>
+
+  </div>
+  <p style="text-align:center; margin-top:1rem; font-size:0.75rem; color:#64748b;">🌿 Versión Pareto — solo lo que entra al examen. Buena suerte.</p>
+</div>
+
+</div>
+</body>
+</html>
